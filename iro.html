@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Reporting System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f0f5fa;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+        }
+        .app-container {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.15);
+            padding: 1.8rem 2rem 2rem;
+        }
+        /* navigation */
+        .nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2eaf2;
+            margin-bottom: 2rem;
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #0b2b4a;
+            letter-spacing: -0.3px;
+        }
+        .logo span {
+            color: #2b6f9e;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.8rem;
+            align-items: center;
+        }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            color: #1f3a5f;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 0.95rem;
+        }
+        .nav-btn:hover {
+            background: #eef3f9;
+        }
+        .nav-btn.primary {
+            background: #1f3a5f;
+            color: white;
+        }
+        .nav-btn.primary:hover {
+            background: #142b47;
+        }
+        .nav-btn.outline {
+            border: 1px solid #cbd5e1;
+        }
+        /* pages */
+        .page {
+            display: none;
+            animation: fade 0.2s ease;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fade {
+            0% { opacity: 0.6; transform: translateY(4px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        /* cards */
+        .form-card {
+            background: #fafcff;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            border: 1px solid #dfe8f2;
+            max-width: 780px;
+            margin: 0 auto;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #0b2b4a;
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+        }
+        .form-group label .required {
+            color: #b33;
+            margin-left: 2px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.65rem 1rem;
+            border: 1px solid #d7e0ea;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            background: white;
+            transition: 0.1s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #1f3a5f;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(31,58,95,0.1);
+        }
+        .form-group textarea {
+            border-radius: 20px;
+            min-height: 80px;
+            resize: vertical;
+        }
+        .form-group input[type="file"] {
+            padding: 0.5rem;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+        .btn {
+            background: white;
+            border: 1px solid #cbdae9;
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #1f3a5f;
+            cursor: pointer;
+            transition: 0.1s;
+            font-size: 0.95rem;
+        }
+        .btn-primary {
+            background: #1f3a5f;
+            border: 1px solid #1f3a5f;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #142b47;
+        }
+        .btn-success {
+            background: #1f7a5a;
+            border: 1px solid #1f7a5a;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #146348;
+        }
+        .w-full { width: 100%; }
+        .mt-2 { margin-top: 1.5rem; }
+        .mb-1 { margin-bottom: 0.8rem; }
+        .text-center { text-align: center; }
+        .flex { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; }
+        .inline-radio {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            padding-top: 0.3rem;
+        }
+        .inline-radio label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 400;
+            color: #1f3a5f;
+            cursor: pointer;
+        }
+        .inline-radio input[type="radio"] {
+            width: auto;
+            margin-right: 0.2rem;
+            accent-color: #1f3a5f;
+        }
+        .inline-checkbox {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem 1.8rem;
+            padding-top: 0.3rem;
+        }
+        .inline-checkbox label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 400;
+            color: #1f3a5f;
+            cursor: pointer;
+        }
+        .inline-checkbox input[type="checkbox"] {
+            width: auto;
+            accent-color: #1f3a5f;
+        }
+        .section-title {
+            font-weight: 600;
+            color: #0b2b4a;
+            font-size: 1.2rem;
+            margin: 1.5rem 0 0.8rem 0;
+            padding-bottom: 0.3rem;
+            border-bottom: 2px solid #e2eaf2;
+        }
+        .section-title:first-of-type {
+            margin-top: 0.2rem;
+        }
+        .status-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafcff;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 1px solid #dfe8f2;
+        }
+        .status-table th {
+            background: #e9f0f8;
+            color: #1f3a5f;
+            font-weight: 600;
+            padding: 0.9rem 1rem;
+            text-align: left;
+        }
+        .status-table td {
+            padding: 0.8rem 1rem;
+            border-top: 1px solid #e7edf5;
+            color: #1f3a5f;
+        }
+        .badge {
+            background: #eef3f9;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .badge.resolved {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge.partial {
+            background: #ffe8cc;
+            color: #8a6d3b;
+        }
+        .welcome-card {
+            background: linear-gradient(145deg, #f0f6fe, #ffffff);
+            padding: 1.8rem 2rem 2rem;
+            border-radius: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #e2eaf2;
+        }
+        .welcome-card h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #0b2b4a;
+        }
+        .welcome-card p {
+            color: #3e5a76;
+            margin-top: 0.3rem;
+            font-size: 1.05rem;
+        }
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .action-card {
+            background: #fafcff;
+            border: 1px solid #dfe8f2;
+            border-radius: 1.5rem;
+            padding: 1.5rem 1.5rem;
+        }
+        .action-card h3 {
+            color: #1f3a5f;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        .action-card p {
+            color: #4b6a88;
+            margin-bottom: 1rem;
+        }
+        /* Success Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 2rem;
+            padding: 2.5rem 3rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalPop 0.3s ease;
+        }
+        @keyframes modalPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .modal-content .success-icon {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+        }
+        .modal-content h2 {
+            color: #0b2b4a;
+            margin-bottom: 0.5rem;
+        }
+        .modal-content .report-id {
+            background: #e9f0f8;
+            padding: 0.8rem;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f3a5f;
+            margin: 1rem 0;
+            letter-spacing: 1px;
+        }
+        .modal-content .report-detail {
+            color: #4b6a88;
+            margin: 0.3rem 0;
+            font-size: 0.95rem;
+        }
+        .modal-content .btn {
+            margin-top: 1.2rem;
+        }
+        /* Tracking page */
+        .track-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .track-result {
+            background: #fafcff;
+            border: 1px solid #dfe8f2;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .track-result .status-big {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+        @media (max-width: 700px) {
+            .app-container { padding: 1rem; }
+            .form-row { grid-template-columns: 1fr; }
+            .grid-2col { grid-template-columns: 1fr; }
+            .nav-bar { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .modal-content { padding: 1.8rem; }
+        }
+        .hidden { display: none; }
+        .mt-1 { margin-top: 0.8rem; }
+        .text-muted { color: #6b85a0; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+
+    <!-- Navigation -->
+    <nav class="nav-bar">
+        <span class="logo">📋 <span>Report</span>Hub</span>
+        <div class="nav-links">
+            <button class="nav-btn" data-page="home">Home</button>
+            <button class="nav-btn primary" data-page="report">Report Issue</button>
+            <button class="nav-btn" data-page="track">Track Report</button>
+            <button class="nav-btn" data-page="admin">Admin</button>
+        </div>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page active">
+        <div class="welcome-card">
+            <h1>🏘️ Community Issue Reporting</h1>
+            <p>Share your concerns – students & indigenes. Track resolution, stay informed.</p>
+        </div>
+        <div class="grid-2col">
+            <div class="action-card">
+                <h3>📢 Report an Issue</h3>
+                <p>Submit a detailed report with your category, location, and evidence.</p>
+                <button class="btn btn-primary" data-page="report">Report Now</button>
+            </div>
+            <div class="action-card">
+                <h3>🔍 Track Your Report</h3>
+                <p>Enter your report ID to check the current status.</p>
+                <button class="btn" data-page="track">Track Status</button>
+            </div>
+        </div>
+        <div style="margin-top: 1.8rem; text-align: right;">
+            <button class="btn btn-outline" data-page="admin">⚙️ Admin Dashboard</button>
+        </div>
+    </div>
+
+    <!-- REPORT ISSUE PAGE -->
+    <div id="page-report" class="page">
+        <h2 style="color:#0b2b4a; margin-bottom: 0.5rem;">📢 Report an Issue</h2>
+        <p style="color: #4b6a88; margin-bottom: 1.5rem;">Fill in the details below. All fields marked with * are required.</p>
+        <div class="form-card" style="max-width: 820px;">
+
+            <!-- ===== SECTION A: Respondent Information ===== -->
+            <div class="section-title">A. Respondent Information</div>
+
+            <div class="form-group">
+                <label>What category do you belong to? <span class="required">*</span></label>
+                <div class="inline-radio">
+                    <label><input type="radio" name="category" value="Student" checked> Student</label>
+                    <label><input type="radio" name="category" value="Indigene"> Indigene</label>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Gender <span class="required">*</span></label>
+                    <div class="inline-radio">
+                        <label><input type="radio" name="gender" value="Male" checked> Male</label>
+                        <label><input type="radio" name="gender" value="Female"> Female</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Age <span class="required">*</span></label>
+                    <select id="ageSelect">
+                        <option value="Below 18">Below 18</option>
+                        <option value="18–25" selected>18–25</option>
+                        <option value="26–35">26–35</option>
+                        <option value="Above 35">Above 35</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row" id="studentIndigeneFields">
+                <div class="form-group" id="studentField">
+                    <label>Faculty / Department <span class="required">*</span></label>
+                    <input type="text" id="studentDept" placeholder="e.g. Computer Science, Engineering">
+                </div>
+                <div class="form-group" id="indigeneField" style="display:none;">
+                    <label>Community <span class="required">*</span></label>
+                    <select id="communitySelect">
+                        <option value="Akungba">Akungba</option>
+                        <option value="Iwaro">Iwaro</option>
+                        <option value="Etioro">Etioro</option>
+                        <option value="Ayegunle">Ayegunle</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ===== SECTION B: Report Details ===== -->
+            <div class="section-title">B. Report Details</div>
+
+            <div class="form-group">
+                <label>Issue Title <span class="required">*</span></label>
+                <input type="text" id="issueTitle" placeholder="Brief summary of the issue">
+            </div>
+
+            <div class="form-group">
+                <label>What type of issue are you reporting? <span class="required">*</span></label>
+                <select id="issueType">
+                    <option value="Security">Security</option>
+                    <option value="Harassment">Harassment</option>
+                    <option value="Environmental problem">Environmental problem</option>
+                    <option value="Electricity">Electricity</option>
+                    <option value="Water">Water</option>
+                    <option value="Road">Road</option>
+                    <option value="Accommodation">Accommodation</option>
+                    <option value="School-related">School-related</option>
+                    <option value="Others">Others</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Describe what happened <span class="required">*</span></label>
+                <textarea id="issueDescription" placeholder="Provide a detailed description of the incident..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Where did the issue occur? <span class="required">*</span></label>
+                <input type="text" id="issueLocation" placeholder="e.g. Hall 3, Oke‑Ira, Main campus">
+            </div>
+
+            <div class="form-group">
+                <label>When did the issue occur? <span class="required">*</span></label>
+                <input type="datetime-local" id="issueTime">
+            </div>
+
+            <div class="form-group">
+                <label>Upload Evidence (Image)</label>
+                <input type="file" id="imageUpload" accept="image/*">
+                <small style="color: #6b85a0; display: block; margin-top: 0.3rem;">Supported formats: JPG, PNG, GIF (Max 5MB)</small>
+            </div>
+
+            <div class="form-group">
+                <label>Additional Notes (optional)</label>
+                <textarea id="additionalNotes" placeholder="Any other relevant information..."></textarea>
+            </div>
+
+            <!-- ===== SECTION C: Reporting Preferences ===== -->
+            <div class="section-title">C. Reporting Preferences</div>
+
+            <div class="form-group">
+                <label>Do you want to remain anonymous? <span class="required">*</span></label>
+                <div class="inline-radio">
+                    <label><input type="radio" name="anonymous" value="Yes"> Yes</label>
+                    <label><input type="radio" name="anonymous" value="No" checked> No</label>
+                </div>
+            </div>
+
+            <button class="btn btn-success w-full" id="submitReportBtn" style="padding: 0.9rem; font-size: 1.05rem;">✅ Submit Report</button>
+        </div>
+    </div>
+
+    <!-- TRACK REPORT PAGE -->
+    <div id="page-track" class="page">
+        <h2 style="color:#0b2b4a; margin-bottom: 0.5rem;">🔍 Track Your Report</h2>
+        <p style="color: #4b6a88; margin-bottom: 1.5rem;">Enter your report ID to check the current status.</p>
+        <div class="track-container">
+            <div class="form-card" style="max-width: 500px;">
+                <div class="form-group">
+                    <label>Report ID <span class="required">*</span></label>
+                    <input type="text" id="trackReportId" placeholder="e.g. RS123">
+                </div>
+                <button class="btn btn-primary w-full" id="trackBtn" style="padding: 0.8rem;">Track Report</button>
+            </div>
+            <div id="trackResult" class="track-result hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 600; color: #0b2b4a;" id="trackIdDisplay">RS001</span>
+                    <span class="badge pending" id="trackStatusBadge">Pending</span>
+                </div>
+                <div class="status-big" id="trackStatusText">Status: Pending</div>
+                <hr style="margin: 0.8rem 0; border-color: #e2eaf2;">
+                <div id="trackDetails">
+                    <p><strong>Issue:</strong> <span id="trackIssue">Electricity outage</span></p>
+                    <p><strong>Category:</strong> <span id="trackCategory">Student</span></p>
+                    <p><strong>Location:</strong> <span id="trackLocation">Hall 3</span></p>
+                    <p><strong>Date:</strong> <span id="trackDate">2026-07-08 14:30</span></p>
+                </div>
+            </div>
+            <div id="trackError" class="hidden" style="color: #b33; margin-top: 1rem; text-align: center; font-weight: 500;">❌ Report ID not found. Please check and try again.</div>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="page-admin" class="page">
+        <h2 style="color:#0b2b4a; margin-bottom: 0.5rem;">⚙️ Admin Dashboard</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:0.8rem; margin:1rem 0 1.2rem;">
+            <button class="btn btn-primary" id="adminViewBtn">View Reports</button>
+            <button class="btn" id="adminAssignBtn">Assign</button>
+            <button class="btn" id="adminUpdateBtn">Update Status</button>
+            <button class="btn" id="adminDeleteBtn">Delete</button>
+            <button class="btn" id="adminGenerateBtn">Generate Report</button>
+        </div>
+        <div id="adminContent">
+            <p><strong>All submitted reports</strong></p>
+            <table class="status-table" style="margin-top:0.5rem;">
+                <thead><tr><th>ID</th><th>Issue</th><th>Category</th><th>Status</th></tr></thead>
+                <tbody id="adminReportList">
+                    <tr><td>RS001</td><td>Electricity outage</td><td>Student</td><td><span class="badge pending">Pending</span></td></tr>
+                    <tr><td>RS002</td><td>Harassment complaint</td><td>Indigene</td><td><span class="badge resolved">Resolved</span></td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:0.8rem; color:#4b6a88;">Admin actions are demo placeholders.</p>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-content">
+            <div class="success-icon">✅</div>
+            <h2>Report Submitted!</h2>
+            <p style="color: #4b6a88;">Your report has been received. Here's your tracking ID:</p>
+            <div class="report-id" id="modalReportId">RS123</div>
+            <p class="report-detail"><strong>Issue:</strong> <span id="modalIssue">Electricity</span></p>
+            <p class="report-detail"><strong>Category:</strong> <span id="modalCategory">Student</span></p>
+            <p class="report-detail"><strong>Status:</strong> <span class="badge pending">Pending</span></p>
+            <p style="margin-top: 0.8rem; color: #6b85a0; font-size: 0.9rem;">Use this ID to track your report status.</p>
+            <button class="btn btn-primary" id="modalTrackBtn">🔍 Track This Report</button>
+            <button class="btn" id="modalCloseBtn" style="margin-left: 0.5rem;">Close</button>
+        </div>
+    </div>
+
+    <div style="margin-top: 2rem; border-top: 1px solid #e2eaf2; padding-top: 1rem; font-size:0.85rem; color:#6b85a0; display: flex; justify-content: space-between; flex-wrap: wrap;">
+        <span>ReportHub · community issue reporting</span>
+        <span>📌 demo interface</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- Data store for reports -----
+        let reports = [
+            { id: 'RS001', title: 'Electricity outage', type: 'Electricity', category: 'Student', location: 'Hall 3', date: '2026-07-08T14:30', status: 'Pending', description: 'Power outage since morning' },
+            { id: 'RS002', title: 'Harassment complaint', type: 'Harassment', category: 'Indigene', location: 'Market square', date: '2026-07-07T10:15', status: 'Resolved', description: 'Verbal harassment reported' }
+        ];
+
+        // ----- navigation -----
+        const pages = document.querySelectorAll('.page');
+        const navBtns = document.querySelectorAll('[data-page]');
+        function showPage(pageId) {
+            pages.forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) target.classList.add('active');
+        }
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const page = this.dataset.page;
+                if (page) showPage(page);
+            });
+        });
+        document.querySelectorAll('.action-card .btn[data-page], #modalTrackBtn').forEach(b => {
+            b.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const page = this.dataset.page;
+                if (page) {
+                    showPage(page);
+                    document.getElementById('successModal').classList.remove('active');
+                }
+            });
+        });
+
+        // ----- toggle student / indigene fields -----
+        const categoryRadios = document.querySelectorAll('input[name="category"]');
+        const studentField = document.getElementById('studentField');
+        const indigeneField = document.getElementById('indigeneField');
+        function toggleCategoryFields() {
+            const selected = document.querySelector('input[name="category"]:checked');
+            if (selected) {
+                if (selected.value === 'Student') {
+                    studentField.style.display = 'block';
+                    indigeneField.style.display = 'none';
+                } else {
+                    studentField.style.display = 'none';
+                    indigeneField.style.display = 'block';
+                }
+            }
+        }
+        categoryRadios.forEach(r => r.addEventListener('change', toggleCategoryFields));
+        toggleCategoryFields();
+
+        // ----- submit report -----
+        document.getElementById('submitReportBtn').addEventListener('click', function() {
+            const category = document.querySelector('input[name="category"]:checked');
+            const gender = document.querySelector('input[name="gender"]:checked');
+            const age = document.getElementById('ageSelect').value;
+            const title = document.getElementById('issueTitle').value.trim();
+            const issueType = document.getElementById('issueType').value;
+            const description = document.getElementById('issueDescription').value.trim();
+            const location = document.getElementById('issueLocation').value.trim();
+            const issueTime = document.getElementById('issueTime').value;
+            const anonymous = document.querySelector('input[name="anonymous"]:checked');
+            const additionalNotes = document.getElementById('additionalNotes').value.trim();
+            
+            let studentDept = document.getElementById('studentDept').value.trim();
+            let community = document.getElementById('communitySelect').value;
+
+            // validation
+            if (!category || !gender || !anonymous) {
+                alert('Please fill in all required fields (marked with *).');
+                return;
+            }
+            if (!title || !description || !location || !issueTime) {
+                alert('Please fill in: Issue Title, Description, Location, and Date/Time.');
+                return;
+            }
+            if (category.value === 'Student' && !studentDept) {
+                alert('Please enter your Faculty/Department.');
+                return;
+            }
+
+            // generate report ID
+            const newId = 'RS' + String(Math.floor(Math.random() * 900 + 100));
+
+            // get image name
+            const fileInput = document.getElementById('imageUpload');
+            let imageName = 'No image uploaded';
+            if (fileInput.files.length > 0) {
+                imageName = fileInput.files[0].name;
+            }
+
+            // create report object
+            const newReport = {
+                id: newId,
+                title: title,
+                type: issueType,
+                category: category.value,
+                location: location,
+                date: issueTime,
+                status: 'Pending',
+                description: description,
+                image: imageName,
+                notes: additionalNotes || 'None'
+            };
+            reports.push(newReport);
+
+            // add to admin list
+            const adminTbody = document.getElementById('adminReportList');
+            const adminRow = document.createElement('tr');
+            adminRow.innerHTML = `<td>${newId}</td><td>${title}</td><td>${category.value}</td><td><span class="badge pending">Pending</span></td>`;
+            adminTbody.prepend(adminRow);
+
+            // Show success modal with report ID
+            document.getElementById('modalReportId').textContent = newId;
+            document.getElementById('modalIssue').textContent = title;
+            document.getElementById('modalCategory').textContent = category.value;
+            document.getElementById('modalTrackBtn').dataset.page = 'track';
+            
+            // Clear form
+            document.getElementById('issueTitle').value = '';
+            document.getElementById('issueDescription').value = '';
+            document.getElementById('issueLocation').value = '';
+            document.getElementById('issueTime').value = '';
+            document.getElementById('additionalNotes').value = '';
+            document.getElementById('imageUpload').value = '';
+
+            // Show modal
+            document.getElementById('successModal').classList.add('active');
+        });
+
+        // ----- modal close -----
+        document.getElementById('modalCloseBtn').addEventListener('click', function() {
+            document.getElementById('successModal').classList.remove('active');
+        });
+        document.getElementById('successModal').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+
+        // ----- track report -----
+        document.getElementById('trackBtn').addEventListener('click', function() {
+            const trackId = document.getElementById('trackReportId').value.trim().toUpperCase();
+            const resultDiv = document.getElementById('trackResult');
+            const errorDiv = document.getElementById('trackError');
+            
+            if (!trackId) {
+                alert('Please enter a Report ID.');
+                return;
+            }
+
+            const report = reports.find(r => r.id === trackId);
+            
+            if (report) {
+                errorDiv.classList.add('hidden');
+                resultDiv.classList.remove('hidden');
+                
+                document.getElementById('trackIdDisplay').textContent = report.id;
+                document.getElementById('trackIssue').textContent = report.title;
+                document.getElementById('trackCategory').textContent = report.category;
+                document.getElementById('trackLocation').textContent = report.location;
+                document.getElementById('trackDate').textContent = new Date(report.date).toLocaleString();
+                
+                const statusBadge = document.getElementById('trackStatusBadge');
+                const statusText = document.getElementById('trackStatusText');
+                statusBadge.textContent = report.status;
+                statusBadge.className = 'badge';
+                if (report.status === 'Resolved') {
+                    statusBadge.classList.add('resolved');
+                } else if (report.status === 'Partially') {
+                    statusBadge.classList.add('partial');
+                } else {
+                    statusBadge.classList.add('pending');
+                }
+                statusText.textContent = `Status: ${report.status}`;
+            } else {
+                resultDiv.classList.add('hidden');
+                errorDiv.classList.remove('hidden');
+            }
+        });
+
+        // Enter key for tracking
+        document.getElementById('trackReportId').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('trackBtn').click();
+            }
+        });
+
+        // ----- admin dashboard buttons (demo) -----
+        const adminActions = ['View Reports', 'Assign', 'Update Status', 'Delete', 'Generate Report'];
+        const adminBtns = [document.getElementById('adminViewBtn'), document.getElementById('adminAssignBtn'), 
+                           document.getElementById('adminUpdateBtn'), document.getElementById('adminDeleteBtn'), 
+                           document.getElementById('adminGenerateBtn')];
+        const adminContent = document.getElementById('adminContent');
+        adminBtns.forEach((btn, idx) => {
+            if (btn) {
+                btn.addEventListener('click', function() {
+                    const action = adminActions[idx];
+                    let msg = `🔧 Admin: ${action} (demo)`;
+                    if (action === 'View Reports') {
+                        // Refresh admin list with current reports
+                        let tableHTML = `<p><strong>All reports</strong></p><table class="status-table" style="margin-top:0.5rem;"><thead><tr><th>ID</th><th>Issue</th><th>Category</th><th>Status</th></tr></thead><tbody>`;
+                        reports.forEach(r => {
+                            const badgeClass = r.status === 'Resolved' ? 'resolved' : r.status === 'Partially' ? 'partial' : 'pending';
+                            tableHTML += `<tr><td>${r.id}</td><td>${r.title}</td><td>${r.category}</td><td><span class="badge ${badgeClass}">${r.status}</span></td></tr>`;
+                        });
+                        tableHTML += `</tbody></table>`;
+                        adminContent.innerHTML = tableHTML;
+                        return;
+                    } else if (action === 'Assign') {
+                        msg = '📌 Assign report to team member (demo).';
+                    } else if (action === 'Update Status') {
+                        msg = '🔄 Update status: select report ID and change status (demo).';
+                    } else if (action === 'Delete') {
+                        msg = '🗑️ Delete report by ID (demo).';
+                    } else if (action === 'Generate Report') {
+                        msg = '📊 Generate summary report (demo).';
+                    }
+                    adminContent.innerHTML = `<p>${msg}</p>`;
+                });
+            }
+        });
+
+        // default page: home
+        showPage('home');
+    })();
+</script>
+</body>
+</html>
